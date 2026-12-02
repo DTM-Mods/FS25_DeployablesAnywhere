@@ -166,7 +166,7 @@ def first_nudge_locks_the_item():
     game = placeable_game()
     game.run("b.cursor.x = nil; press('DA_AXIS_NUDGE_FORWARD', 1)")
     check(game.ev("DeployablesAnywhere.adjust.lock") is None, "POS-012 a cursor without a position doesn't lock")
-    check(near(game.ev("DeployablesAnywhere.adjust.z"), -0.1), "POS-012 (the nudge itself still counts)")
+    check(near(game.ev("DeployablesAnywhere.adjust.z"), -0.1), "(setup) the nudge itself still counts")
 
 
 @test
@@ -298,3 +298,14 @@ def husbandry_brush_gets_the_offsets_once():
     check(near(game.ev("h:getSnappedRotation(0)")[0], math.radians(1)), "POS-053 it inherits the rotation offset")
     game.run("DeployablesAnywhere.setNoLeveling(true)")
     check(game.ev("h:getDisplacementCost()") == 0, "POS-053 and placing without flattening")
+
+
+@test
+def nudge_without_screen_brush_or_cursor():
+    for why, setup in (("no construction screen", "g_constructionScreen = nil"),
+                       ("no brush on the screen", "g_constructionScreen.brush = nil"),
+                       ("a brush without a cursor", "b.cursor = nil")):
+        game = placeable_game()
+        game.run(f"CAMERA.dir = {{0, 0, -1}}; {setup}; press('DA_AXIS_NUDGE_FORWARD', 1)")
+        check(game.ev("DeployablesAnywhere.adjust.lock") is None, f"POS-014 {why}: the nudge locks nothing")
+        check(near(game.ev("DeployablesAnywhere.adjust.z"), -0.1), f"POS-014 {why}: the offset still changes by the step")

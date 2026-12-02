@@ -34,7 +34,7 @@ def free_placement_goes_off_on_close_and_unload():
     game.run("screen:onClose()")
     check(game.ev("DeployablesAnywhere.isEnabled") is False, "FREE-002 leaving construction mode switches it off")
     game.run("press('DA_TOGGLE_FREE_PLACEMENT', 1)")
-    check(game.ev("DeployablesAnywhere.isEnabled") is True, "FREE-002 (setup) on again")
+    check(game.ev("DeployablesAnywhere.isEnabled") is True, "(setup) on again")
     game.run("DeployablesAnywhere:deleteMap()")
     check(game.ev("DeployablesAnywhere.isEnabled") is False, "FREE-002 unloading the map switches it off")
 
@@ -124,7 +124,7 @@ def access_check_skips_location_errors():
 def probe_run_returns_no_error_unchanged():
     game = placeable_game()
     game.run("b.daSkippedReason = 'old'")
-    check(game.ev("select('#', b:verifyPlacement(1, 2, 3, 0))") == 2, "FREE-020 (setup) two values")
+    check(game.ev("select('#', b:verifyPlacement(1, 2, 3, 0))") == 2, "FREE-020 nothing fails: both values of the unchanged run come back")
     game.run("b.verifyRuns = 0; b.daSkippedReason = 'old'")
     check(game.ev("b:verifyPlacement(1, 2, 3, 0)") == (None, "noError"),
           "FREE-020 nothing fails: the unchanged run's result is returned as it is")
@@ -383,7 +383,7 @@ def fence_valid_segment_passes_held_messages():
 @test
 def fence_invalid_segment_allowed_with_money():
     game = fence_game()
-    check(game.ev("select('#', b:validateCurrentSegment())") == 1, "FREE-051 (setup) one result")
+    check(game.ev("select('#', b:validateCurrentSegment())") == 1, "FREE-051 an allowed segment gives one result")
     game.run("b.cursor.errors = {}")
     check(game.ev("b:validateCurrentSegment()") is True, "FREE-051 an invalid segment is allowed anyway")
     check(game.ev("b.cursor.message") == "$300 (free placement: Angle too steep)",

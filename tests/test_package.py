@@ -130,7 +130,7 @@ def brush_hooks_installed_once():
               f"PKG-011 {name} isn't wrapped again by the map or a second load")
     check(game.ev("ConstructionBrush.verifyAccess == HOOKED.verifyAccess and ConstructionBrushPlaceable.activate == HOOKED.activate"),
           "PKG-011 verifyAccess and activate aren't wrapped again")
-    check(game.ev("OLD ~= DeployablesAnywhere"), "PKG-011 (the second load made a new table)")
+    check(game.ev("OLD ~= DeployablesAnywhere"), "(setup) the second load made a new table")
     game.run("OLD.isEnabled = true; DeployablesAnywhere.isEnabled = false; "
              "b = newBrush(ConstructionBrushPlaceable, {accessError = 1})")
     check(game.ev("(b:verifyAccess())") == 1, "PKG-011 the hooks call the newest script (its free placement is off)")
@@ -191,7 +191,7 @@ def failed_calls_are_undone_later():
     ok, err = game.ev("pcall(function() return b:updatePlaceablePosition() end)")
     check(ok is False and err == "game update failed", "PKG-020 the game's error goes on unchanged")
     check(game.ev("b.displacementError") is None and game.ev("rawget(b.cursor, 'setMessage') ~= GuiTopDownCursor.setMessage"),
-          "PKG-020 (what the failed call changed is still changed)")
+          "(setup) what the failed call changed is still changed")
     check(game.ev("#DeployablesAnywhere.pendingUndos") > 0, "PKG-020 it is left for later")
     game.run("DeployablesAnywhere:update(16)")
     check(game.ev("b.displacementError") == 17 and game.ev("b.cursor.setMessage == GuiTopDownCursor.setMessage")
@@ -202,20 +202,20 @@ def failed_calls_are_undone_later():
     # stubbed placeable checks and the probing run
     game.run("p.getHasOverlap = function() error('boom', 0) end")
     ok, _ = game.ev("pcall(function() return b:verifyPlacement(1, 2, 3, 0) end)")
-    check(ok is False and game.ev("DeployablesAnywhere.isProbing") is True, "PKG-020 (a failed probing run)")
+    check(ok is False and game.ev("DeployablesAnywhere.isProbing") is True, "(setup) a failed probing run")
     game.run("screen:onClose()")
     check(game.ev("DeployablesAnywhere.isProbing") is False, "PKG-020 leaving construction mode undoes the probing")
     # the second run fails after its first run found a skipped error (the price function errors)
     game.run("p.getHasOverlap = nil; p.notOwned = true; DeployablesAnywhere.setEnabled(true); b.verifyRuns = 0; "
              "function b:getPrice() error('price', 0) end")
     ok, _ = game.ev("pcall(function() return b:verifyPlacement(1, 2, 3, 0) end)")
-    check(ok is False and game.ev("rawget(p, 'getIsOnOwnedFarmland') ~= nil"), "PKG-020 (stubs left after a failure)")
+    check(ok is False and game.ev("rawget(p, 'getIsOnOwnedFarmland') ~= nil"), "(setup) stubs left after a failure")
     game.run("DeployablesAnywhere:deleteMap()")
     check(game.ev("rawget(p, 'getIsOnOwnedFarmland')") is None, "PKG-020 unloading the map undoes the stubbed checks")
     # the selling context and the subclass guard
     game = new_game()
     game.run("d = ConstructionBrushDestruct.new(nil, newCursor(0, 0, 0)); d.fail = true; pcall(d.onButtonPrimary, d)")
-    check(game.ev("DeployablesAnywhere.isSelling()") is True, "PKG-020 (selling context left after a failure)")
+    check(game.ev("DeployablesAnywhere.isSelling()") is True, "(setup) selling context left after a failure")
     game.run("DeployablesAnywhere:update(16)")
     check(game.ev("DeployablesAnywhere.isSelling()") is False, "PKG-020 the next update ends the selling context")
     # the most recent change is undone first
@@ -234,7 +234,7 @@ def failed_click_restores_leveling_error_and_guard():
     game.run("p = newPlaceable(); b = newBrush(ConstructionBrushPlaceable, {placeable = p, displacementError = 17, "
              "failClick = true}); DeployablesAnywhere.setEnabled(true); pcall(b.onButtonPrimary, b)")
     check(game.ev("b.displacementError") is None and game.ev("rawget(b, 'daGuards').onButtonPrimary") is True,
-          "PKG-020 (after a failed click the leveling error is hidden and the guard set)")
+          "(setup) after a failed click the leveling error is hidden and the guard set")
     game.run("DeployablesAnywhere:update(16)")
     check(game.ev("b.displacementError") == 17 and game.ev("rawget(b, 'daGuards').onButtonPrimary") is None,
           "PKG-020 the next update gives the leveling error back and releases the subclass guard")
@@ -245,12 +245,12 @@ def leaving_construction_mode():
     game = new_game()
     game.run("A = newPlaceable({farmId = 1, notOwned = true}); g_currentMission.placeableSystem.placeables = {A}; "
              "d = ConstructionBrushDestruct.new(nil, newCursor(0, 0, 0)); d:update(0)")
-    check(game.ev("A:getIsOnOwnedFarmland()") is True, "PKG-021 (setup) selling stubs set")
+    check(game.ev("A:getIsOnOwnedFarmland()") is True, "(setup) selling stubs set")
     game.run("b = newBrush(ConstructionBrushPlaceable, {displacementError = 17}); screen = selectBrush(b); "
              "press('DA_TOGGLE_FREE_PLACEMENT', 1); press('DA_TOGGLE_NO_LEVELING', 1); press('DA_AXIS_HEIGHT', 1); "
              "press('DA_AXIS_NUDGE_FORWARD', 1); press('DA_AXIS_ROTATE', 1); "
              "b.failUpdate = true; pcall(b.updatePlaceablePosition, b)")
-    check(game.ev("b.displacementError") is None, "PKG-021 (setup) a failed call left something")
+    check(game.ev("b.displacementError") is None, "(setup) a failed call left something")
     game.run("screen:onClose()")
     check(game.ev("b.displacementError") == 17 and game.ev("#DeployablesAnywhere.pendingUndos") == 0,
           "PKG-021 leaving construction mode undoes what is left")
@@ -273,7 +273,7 @@ def unloading_the_map():
              "screen = selectBrush(b); DeployablesAnywhere.setEnabled(true); DeployablesAnywhere.setNoLeveling(true); "
              "b:onButtonPrimary(); press('DA_AXIS_HEIGHT', 1); press('DA_AXIS_NUDGE_SIDE', 1); press('DA_AXIS_ROTATE', 1); "
              "b.failUpdate = true; pcall(b.updatePlaceablePosition, b)")
-    check(game.ev("DeployablesAnywhere.skipLevelingUntil") is not None, "PKG-022 (setup) armed")
+    check(game.ev("DeployablesAnywhere.skipLevelingUntil") is not None, "(setup) armed")
     game.run("DeployablesAnywhere:deleteMap()")
     check(game.ev("b.displacementError") == 17 and game.ev("#DeployablesAnywhere.pendingUndos") == 0,
           "PKG-022 what is left is undone")

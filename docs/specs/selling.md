@@ -24,6 +24,8 @@ back at what they cost to build; the server pays.
   `FarmManager.SPECTATOR_FARM_ID`, 0 when that is missing), they return the game's result.
 - **SELL-012** In selling context the access check of every brush skips location errors as in FREE-010 and
   FREE-011, also with free placement off; kept errors stay.
+- **SELL-013** Without a mission there is no local player's farm: in selling context the land owner functions of
+  SELL-011 return the game's result, no placeable counts as your farm's, and there is no error.
 
 ## Your farm's placeables
 - **SELL-020** On entering selling context (any sell brush function but `deactivate` and `delete`), every placeable
@@ -36,6 +38,8 @@ back at what they cost to build; the server pays.
   the sell brush's `deactivate` or `delete` and when construction mode is left.
 - **SELL-023** Items of other farms and of the map still can't be sold: the game's own ownership check of the sell
   brush stays. [manual]
+- **SELL-024** A placeable without an owner function (`getOwnerFarmId`), and a cursor hit that isn't a table (nothing
+  under the cursor), isn't your farm's: it keeps its own `getIsOnOwnedFarmland`, and there is no error.
 
 ## The server's sell request
 - **SELL-030** On the server, a sell request from a client (`SellPlaceableEvent.run` with a client's connection)
@@ -50,9 +54,9 @@ back at what they cost to build; the server pays.
   to the farm of the player on that connection, or to the fence's owner farm when no player farm is known, with
   `addMoney(amount, farm, MoneyType.SHOP_PROPERTY_SELL, true, true)` (`MoneyType.OTHER`, then
   `MoneyType.SHOP_PROPERTY_BUY` when that is missing).
-- **SELL-041** A fence that is gone (`isDeleted`, `isDeleting`, or no longer in the mission's placeable list) is
-  worth 0, so removing its last segment pays back everything. A segment without a price function, or with a price
-  that isn't a number, counts 0.
+- **SELL-041** A fence that is gone (`isDeleted`, `isDeleting`, or no longer in the mission's placeable list; without
+  a placeable list it counts as still there) is worth 0, so removing its last segment pays back everything. A
+  segment without a price function, or with a price that isn't a number, counts 0.
 - **SELL-042** Nothing is paid when the difference is 0 or less, when no farm is known, or to the spectator farm.
   On a client (the server's reply) or without a connection or mission, the request is the game's, unchanged. The
   game's results are always passed back.

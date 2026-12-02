@@ -34,6 +34,8 @@ of the item under the cursor: nudge, raise or lower, and rotate in small steps, 
   The cursor shows the note `locked`. A cursor without a position doesn't lock.
 - **POS-013** The nudge offsets are added to the x and z that the game's snap returns, and the height offset to its
   y; its other results are passed back unchanged.
+- **POS-014** A nudge without the construction screen, without a brush on it, or with a brush that has no cursor
+  locks nothing and gives no error; the nudge offset still changes by the step.
 
 ## Height
 - **POS-020** DA_AXIS_HEIGHT raises (+) or lowers (-) the item by 0.05 m per step, without a limit. An offset within

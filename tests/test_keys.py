@@ -139,7 +139,7 @@ def texts_in_both_languages():
     check(set(en) == set(de), f"KEY-030 English and German have the same keys: {set(en) ^ set(de)}")
     src = (ROOT / SCRIPTS[0]).read_text(encoding="utf-8")
     used = set(re.findall(r'"(da_\w+)"', src))
-    check(len(used) == 14, f"KEY-030 (the script uses 14 da_ texts) {sorted(used)}")
+    check(len(used) == 14, f"(setup) the script uses 14 da_ texts: {sorted(used)}")
     check(used <= set(en), f"KEY-030 every da_ text of the script is in the files: {used - set(en)}")
     inputs = {f"input_{a}" for a in HALF} | {f"input_{a}_{i}" for a in FULL for i in (1, 2)}
     check(set(en) == used | inputs, f"KEY-030 the control names and nothing else: {set(en) ^ (used | inputs)}")

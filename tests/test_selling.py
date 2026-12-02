@@ -179,7 +179,7 @@ def placeables_get_their_own_function_back():
                  "F = newPlaceable({farmId = 1, notOwned = true}); table.insert(g_currentMission.placeableSystem.placeables, F)")
         inside(game, "1")
         check(game.ev("F:getIsOnOwnedFarmland()") is True and game.ev("A:getIsOnOwnedFarmland()") is True,
-              "SELL-022 (setup) stubbed")
+              "(setup) stubbed")
         game.run(how)
         check(game.ev("rawget(A, 'getIsOnOwnedFarmland') == own"), f"SELL-022 after {how} its own field is back")
         check(game.ev("rawget(F, 'getIsOnOwnedFarmland')") is None and game.ev("F:getIsOnOwnedFarmland()") is False,
@@ -303,3 +303,33 @@ def no_refund_cases():
     fence_event(game, fields=", removeSegments = {1}")
     game.run("M = g_currentMission; g_currentMission = nil; r1, r2 = ev:run(newConnection(false, 3)); g_currentMission = M")
     check(game.ev("r1") == "fenceRun" and game.ev("#moneyAdded") == 0, "SELL-042 without a mission nothing is paid")
+
+
+@test
+def no_mission_means_no_own_farm():
+    game = sell_game()
+    farm_placeables(game)
+    game.run("M = g_currentMission; g_currentMission = nil")
+    for fn in ("getOwnerIdAtWorldPosition", "getFarmlandOwner"):
+        check(inside(game, f"g_farmlandManager:{fn}()") == 7, f"SELL-013 without a mission {fn} is the game's")
+    check(game.ev("DeployablesAnywhere.isOwnFarmPlaceable(A)") is False,
+          "SELL-013 without a mission no placeable counts as your farm's")
+    game.run("H = newPlaceable({farmId = 1, notOwned = true}); d.cursor.hit = H; d:onButtonPrimary()")
+    check(game.ev("d.hitOwned") is False, "SELL-013 without a mission the placeable under the cursor keeps its own")
+    game.run("g_currentMission = M")
+
+
+@test
+def placeable_without_owner_function():
+    game = sell_game()
+    game.run("N = {getIsOnOwnedFarmland = function() return 'own' end}; X = newPlaceable({farmId = 1, notOwned = true}); "
+             "g_currentMission.placeableSystem.placeables = {N, X}")
+    check(inside(game, "N:getIsOnOwnedFarmland()") == "own" and inside(game, "X:getIsOnOwnedFarmland()") is True,
+          "SELL-024 a placeable without getOwnerFarmId keeps its own land check (yours still answer true)")
+    game.run("d.cursor.hit = N")
+    game.run("d:onButtonPrimary()")
+    check(game.ev("N:getIsOnOwnedFarmland()") == "own", "SELL-024 under the cursor too, without an error")
+    for hit in ("nil", "'not a table'"):
+        game.run(f"d.cursor.hit = {hit}; d.hitOwned = nil")
+        check(inside(game, "(d.cursor:getHitPlaceable())") == game.ev(hit),
+              f"SELL-024 a cursor hit that isn't a table ({hit}) passes back without an error")
