@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <b>Place buildings, decorations, fences and trees where the game says they can't go, skip the ground flattening, and position items to the centimetre.</b>
+  <b>Place buildings, decorations, fences and trees where the game says they can't go, skip the ground flattening, and position items to the centimeter.</b>
 </p>
 
 <p align="center">
