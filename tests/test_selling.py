@@ -211,6 +211,25 @@ def placeables_get_their_own_function_back():
 
 
 @test
+def unloading_the_map_with_demolition_mode_open():
+    game = sell_game()
+    farm_placeables(game)
+    game.run("own = function() return 'own' end; rawset(A, 'getIsOnOwnedFarmland', own); "
+             "F = newPlaceable({farmId = 1, notOwned = true}); table.insert(g_currentMission.placeableSystem.placeables, F)")
+    inside(game, "1")
+    check(game.ev("F:getIsOnOwnedFarmland()") is True and game.ev("DeployablesAnywhere.hasSellingStubs") is True,
+          "(setup) stubbed, demolition mode still open")
+    # no deactivate, no delete, no onClose: only the map unloading
+    game.run("DeployablesAnywhere:deleteMap()")
+    check(game.ev("rawget(A, 'getIsOnOwnedFarmland') == own"),
+          "SELL-025 PKG-022 when the map unloads its own field is back")
+    check(game.ev("rawget(F, 'getIsOnOwnedFarmland')") is None and game.ev("F:getIsOnOwnedFarmland()") is False,
+          "SELL-025 when the map unloads one without its own field has none")
+    check(game.ev("DeployablesAnywhere.hasSellingStubs") is False and game.ev("next(DeployablesAnywhere.sellingStubs)") is None,
+          "SELL-025 when the map unloads nothing stays stubbed")
+
+
+@test
 def server_sell_request():
     game = sell_game()
     game.run("P = newPlaceable({farmId = 1, notOwned = true}); ev = {placeable = P, run = SellPlaceableEvent.run}")

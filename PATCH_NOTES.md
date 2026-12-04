@@ -1,5 +1,9 @@
 # Patch notes
 
+## 1.1.2.7
+
+- Fixed: when the map was closed with demolition mode still open, the mod's selling change on your placeables wasn't undone.
+
 ## 1.1.2.6
 
 - Fixed: after a host loaded a second savegame without restarting the game, removed fence segments were refunded twice.

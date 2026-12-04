@@ -1001,6 +1001,8 @@ end
 
 function DeployablesAnywhere:deleteMap()
     DeployablesAnywhere.runPendingUndos()
+    -- Also when the map unloads with demolition mode still open (the screen's onClose may not run)
+    DeployablesAnywhere.restoreSellingStubs()
     self.isEnabled = false
     self.isNoLeveling = false
     self.eventIds = {}

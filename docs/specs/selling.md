@@ -42,6 +42,8 @@ back at what they cost to build; the server pays.
   brush stays. [manual]
 - **SELL-024** A placeable without an owner function (`getOwnerFarmId`), and a cursor hit that isn't a table (nothing
   under the cursor), isn't your farm's: it keeps its own `getIsOnOwnedFarmland`, and there is no error.
+- **SELL-025** When the map unloads, the placeables get exactly their own `getIsOnOwnedFarmland` back as in SELL-022,
+  also when demolition mode is still open and construction mode was never left (PKG-022).
 
 ## The server's sell request
 - **SELL-030** On the server, a sell request from a client (`SellPlaceableEvent.run` with a client's connection)

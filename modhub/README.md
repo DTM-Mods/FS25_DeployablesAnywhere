@@ -11,7 +11,7 @@ What to enter in the GIANTS ModHub upload form for this mod. Each text box below
 | Title English | Deployables Anywhere |
 | Title German | Überall Platzieren |
 | Title French | Placer partout |
-| Version | `1` `1` `2` `2` |
+| Version | `1` `1` `2` `7` |
 | Author | DTM Mods, Fennell |
 | Manufacturer | Lizard |
 | Category 1 | Gameplay |
