@@ -53,20 +53,43 @@ def sell_brush_from_the_brush_type_manager():
 def selling_part_needs_a_sell_brush_class():
     game = new_game(setup="D2 = ConstructionBrushDestruct; ConstructionBrushDestruct = nil; "
                           "ORIG_OWNER = FarmlandManager.getFarmlandOwner", load_map=False)
-    check(game.ev("DeployablesAnywhere.sellingHooked") is None and game.ev("FarmlandManager.getFarmlandOwner == ORIG_OWNER"),
+    check(game.ev("rawget(D2, 'daSellingHooked')") is None and game.ev("FarmlandManager.getFarmlandOwner == ORIG_OWNER"),
           "SELL-002 without a sell brush class nothing of the selling part is installed")
     check(game.ev("#listeners") == 1 and game.logs() == [], "SELL-002 and there is no error or log line")
     game.run("ConstructionBrushDestruct = D2")
     game.load_map()
-    check(game.ev("DeployablesAnywhere.sellingHooked") is True and game.ev("FarmlandManager.getFarmlandOwner ~= ORIG_OWNER"),
+    check(game.ev("rawget(D2, 'daSellingHooked')") is True and game.ev("FarmlandManager.getFarmlandOwner ~= ORIG_OWNER"),
           "SELL-002 it is tried again when the map loads")
     game.run("HOOKED = FarmlandManager.getFarmlandOwner; HOOKED_UPDATE = ConstructionBrushDestruct.update")
     game.load_map()
     check(game.ev("FarmlandManager.getFarmlandOwner == HOOKED and ConstructionBrushDestruct.update == HOOKED_UPDATE"),
-          "SELL-002 within one load of the script it is installed only once")
+          "SELL-002 the map loading again doesn't install it again")
+
+
+@test
+def selling_part_installed_once_per_session():
+    # A host loading a second savegame: the script is sourced again (a new table) and the map loads again
+    game = new_game(setup="HOOK_COUNT = 0")
+    game.run("HOOKED = {owner = FarmlandManager.getFarmlandOwner, update = ConstructionBrushDestruct.update, "
+             "sell = SellPlaceableEvent.run, part = FenceRequestDeleteSegmentPartEvent.run, "
+             "seg = FenceRequestDeleteSegmentEvent.run, close = ConstructionScreen.onClose}; OLD = DeployablesAnywhere")
     game.load_script()
-    check(game.ev("FarmlandManager.getFarmlandOwner ~= HOOKED"),
-          "SELL-002 a second load of the script installs it again (its table is new)")
+    game.load_map()
+    check(game.ev("OLD ~= DeployablesAnywhere"), "(setup) the second load made a new table")
+    check(game.ev("rawget(ConstructionBrushDestruct, 'daSellingHooked')") is True,
+          "SELL-002 the marker is on the sell brush class")
+    for key, expr in (("owner", "FarmlandManager.getFarmlandOwner"), ("update", "ConstructionBrushDestruct.update"),
+                      ("sell", "SellPlaceableEvent.run"), ("part", "FenceRequestDeleteSegmentPartEvent.run"),
+                      ("seg", "FenceRequestDeleteSegmentEvent.run")):
+        check(game.ev(f"{expr} == HOOKED.{key}"), f"SELL-002 a second load of the script doesn't wrap {expr} again")
+    fence_event(game, fields=", removeSegments = {2}")
+    game.run("ev:run(newConnection(false, 3))")
+    check(game.ev("#moneyAdded") == 1 and game.ev("moneyAdded[1].amount") == 200,
+          "SELL-002 after a second load a removed fence segment is paid back once")
+    game.run("OLD.sellingDepth = 99; d = ConstructionBrushDestruct.new(nil, newCursor(0, 0, 0)); "
+             "destructCalls = {}; d:update(0)")
+    check(game.ev("destructCalls[1].selling") is True and game.ev("DeployablesAnywhere.sellingDepth") == 0,
+          "SELL-002 the hooks call the functions of the newest loaded script")
 
 
 @test
@@ -74,7 +97,7 @@ def missing_selling_hooks_are_left_out():
     game = sell_game(setup="AccessHandler = nil; FenceRequestDeleteSegmentEvent = nil; SellPlaceableEvent = nil; "
                            "FarmlandManager.getFarmlandOwner = nil; GuiTopDownCursor.getHitPlaceable = nil; "
                            "ConstructionScreen = nil")
-    check(game.ev("DeployablesAnywhere.sellingHooked") is True and game.logs() == [],
+    check(game.ev("rawget(ConstructionBrushDestruct, 'daSellingHooked')") is True and game.logs() == [],
           "SELL-003 missing classes and functions are left out without a warning or an error")
     check(game.ev("rawget(FarmlandManager, 'getFarmlandOwner')") is None
           and game.ev("rawget(GuiTopDownCursor, 'getHitPlaceable')") is None,

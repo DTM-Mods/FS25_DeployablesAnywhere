@@ -1,5 +1,10 @@
 # Patch notes
 
+## 1.1.2.6
+
+- Fixed: after a host loaded a second savegame without restarting the game, removed fence segments were refunded twice.
+- Fixed: a placeable bought right after leaving and reopening construction mode could still skip the ground flattening.
+
 ## 1.1.2.5
 
 - Description in GIANTS' ModHub layout (category, price, upkeep or hotkeys at the top).

@@ -267,6 +267,21 @@ def leaving_construction_mode():
 
 
 @test
+def leaving_construction_mode_disarms_buy_without_leveling():
+    for method, field in (("writeStream", "written"), ("buy", "bought")):
+        game = new_game()
+        game.run("p = newPlaceable(); b = newBrush(ConstructionBrushPlaceable, {placeable = p}); screen = selectBrush(b); "
+                 "DeployablesAnywhere.setNoLeveling(true); g_time = 1000; b:onButtonPrimary()")
+        check(game.ev("DeployablesAnywhere.skipLevelingUntil") is not None, "(setup) armed")
+        game.run("screen:onClose()")
+        check(game.ev("DeployablesAnywhere.skipLevelingUntil") is None,
+              f"PKG-023 {method}: leaving construction mode disarms buy without leveling")
+        game.run(f"screen = selectBrush(b); g_time = 3000; d = newBuyData(); d:{method}(1, {{}})")
+        check(game.ev(f"d.{field}") is True,
+              f"PKG-023 {method}: a purchase within 10,000 ms after reopening construction mode is leveled as usual")
+
+
+@test
 def unloading_the_map():
     game = new_game()
     game.run("p = newPlaceable(); b = newBrush(ConstructionBrushPlaceable, {placeable = p, displacementError = 17}); "

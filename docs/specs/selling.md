@@ -9,8 +9,10 @@ back at what they cost to build; the server pays.
   `onButtonPrimary` and `onButtonSecondary` also when they are inherited, run in selling context. Its other fields
   are left alone. Calls can nest; the context ends when the outermost call returns.
 - **SELL-002** Without a sell brush class nothing of the selling part is installed and there is no error; it is
-  tried again when the map loads. Within one load of the script the selling part is installed only once (the
-  script's table remembers it, so a second load of the script installs it again).
+  tried again when the map loads. The selling part is installed only once per game session: the sell brush class
+  carries the marker `daSellingHooked`, so neither the map loading again nor a second load of the script (a host
+  loading another savegame) wraps the selling hooks again, a removed fence is still paid back once (SELL-040), and
+  the hooks call the functions of the newest loaded script.
 - **SELL-003** The other selling hooks (the sell cursor, the access and farmland checks, the sell and fence
   events, the construction screen's `onClose`) are each installed only when the game has that class and function;
   a missing one is left out without a warning or an error.

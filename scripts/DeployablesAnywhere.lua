@@ -843,18 +843,17 @@ function DeployablesAnywhere.runSellPlaceableEvent(event, superFunc, connection,
     end, superFunc, event, connection, ...)
 end
 
+-- Savegames re-source mod scripts: the marker sits on the game's sell brush class, which outlives the script's table,
+-- so the hooks are installed once per game session (a second wrap would pay every fence refund twice)
 function DeployablesAnywhere.installSellingHooks()
-    if DeployablesAnywhere.sellingHooked then
-        return
-    end
     local destructClass = ConstructionBrushDestruct
     if destructClass == nil and g_constructionBrushTypeManager ~= nil then
         destructClass = g_constructionBrushTypeManager:getClassObjectByTypeName("destruct")
     end
-    if destructClass == nil then
+    if destructClass == nil or rawget(destructClass, "daSellingHooked") then
         return
     end
-    DeployablesAnywhere.sellingHooked = true
+    rawset(destructClass, "daSellingHooked", true)
 
     -- Every method of the sell brush runs in selling context
     local functionNames = {}
@@ -982,6 +981,7 @@ function DeployablesAnywhere.installHooks()
                 DeployablesAnywhere.runPendingUndos()
                 DeployablesAnywhere.setEnabled(false)
                 DeployablesAnywhere.setNoLeveling(false)
+                DeployablesAnywhere.skipLevelingUntil = nil
                 DeployablesAnywhere.resetAdjustments()
             end)
     end

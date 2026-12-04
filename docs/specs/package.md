@@ -45,5 +45,7 @@ unloads.
 - **PKG-021** Leaving construction mode (the construction screen's `onClose`, before the game's own) undoes what is
   left (PKG-020), switches free placement and placing without flattening off (the help texts follow), resets the
   fine adjustment (POS-050) and gives the placeables their own `getIsOnOwnedFarmland` back (SELL-022).
+- **PKG-023** Leaving construction mode also disarms "buy without leveling" (POS-004): a placeable bought after
+  construction mode is opened again is bought with leveling as usual, also within 10,000 ms of the click.
 - **PKG-022** When the map unloads, what is left is undone, free placement and placing without flattening are off,
   the list of the mod's keys is empty, "buy without leveling" is disarmed and the fine adjustment is reset.
